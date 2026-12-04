@@ -18,7 +18,7 @@ public class Sorter extends JPanel {
 		counting = new int[base];
 		pieces = new Piece[10];
 		for (int i = 0; i < 10; i++) {
-			pieces[i] = new Piece();
+			pieces[i] = new Piece();//change it so you pass "number" into it from the csv
 		}
 
 		radixSort();
