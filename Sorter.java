@@ -58,21 +58,22 @@ public class Sorter extends JPanel {
 		// sort array based on counting
 		Piece[] aux = new Piece[pieces.length];
 		System.out.println(Arrays.toString(counting));
-		for (Piece piece : pieces) {
-			System.out.println(piece);
-			int num = (piece.getNumber()/ digit) % base ;// get the digit
-			System.out.println(num);
+		for (int i = pieces.length-1; i>=0; i--) {
+			//System.out.println(pieces[i]);
+			int num = (pieces[i].getNumber()/ digit) % base ;// get the digit
+			//System.out.println(num);
 			// place the entire piece into the slot of counting[num]--
-			System.out.println(counting[num]);
+			//System.out.println(counting[num]);
 			counting[num]--;
-			System.out.println(counting[num]);
-			aux[counting[num]] = piece;
+			//System.out.println(counting[num]);
+			aux[counting[num]] = pieces[i];
 		}
-		System.out.println(Arrays.toString(aux));
+		//System.out.println(Arrays.toString(aux));
 		// update pieces with the sorted list
 		for (int i = 0; i < aux.length; i++) {
 			pieces[i] = aux[i];
 		}
+		System.out.println(Arrays.toString(pieces));
 	}
 
 }
