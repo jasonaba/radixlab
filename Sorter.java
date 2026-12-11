@@ -44,7 +44,9 @@ public class Sorter extends JPanel {
 			
 			scanner = new Scanner(new File("input1.csv"));
 			while(scanner.hasNextInt()) {
-				pieces
+				//add a piece with that number as the variable
+				//look at leelah's code to implement loading the ints in an easier way
+				
 			}
 			scanner.close();
 		} catch (FileNotFoundException e) {
