@@ -2,7 +2,10 @@ package RadixLab;
 
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.io.FileNotFoundException;
 import java.util.Arrays;
+import java.util.Scanner;
+import java.io.File;
 
 import javax.swing.JPanel;
 
@@ -16,6 +19,7 @@ public class Sorter extends JPanel {
 		base = 10;// implement user asking
 
 		counting = new int[base];
+		loadCSV();
 		pieces = new Piece[10];
 		for (int i = 0; i < 10; i++) {
 			pieces[i] = new Piece();// change it so you pass "number" into it from the csv
@@ -23,6 +27,29 @@ public class Sorter extends JPanel {
 
 		radixSort();
 
+	}
+
+	public void loadCSV() {
+
+		try {
+			Scanner scanner = new Scanner(new File("input1.csv"));
+			int length = 0;
+			while (scanner.hasNextInt()) {
+				length++;
+			}
+			scanner.close();
+			
+			//create pieces with the correct length
+			pieces = new Piece[length];
+			
+			scanner = new Scanner(new File("input1.csv"));
+			while(scanner.hasNextInt()) {
+				pieces
+			}
+			scanner.close();
+		} catch (FileNotFoundException e) {
+			System.out.println("File not found!");
+		}
 	}
 
 	public void paintComponent(Graphics g) {
@@ -75,9 +102,8 @@ public class Sorter extends JPanel {
 				pieces[i] = aux[i];
 			}
 			System.out.println(Arrays.toString(pieces));
-		}
-		else {
-			
+		} else {
+
 		}
 	}
 
