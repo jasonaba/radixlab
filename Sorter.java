@@ -10,6 +10,7 @@ import java.io.File;
 
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 
 public class Sorter extends JPanel {
 	boolean LSD;
@@ -20,7 +21,23 @@ public class Sorter extends JPanel {
 
 	public Sorter() {
 		nums = new ArrayList<Integer>();
-		base = 10;// implement user asking later
+		
+		// 1. Prompt for Base
+		String baseInput = JOptionPane.showInputDialog(null, "Enter the base (e.g., 10 for decimal):", "Base Selection", JOptionPane.QUESTION_MESSAGE);
+		try {
+		    base = Integer.parseInt(baseInput);
+		} catch (Exception e) {
+		    base = 10; // Default to 10 if they click cancel or type text
+		}
+		
+		// 2. Prompt for LSD or MSD
+		String[] options = {"LSD", "MSD"};
+		int choice = JOptionPane.showOptionDialog(null, "Which sorting method?", "Sort Type",
+		        JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+
+		// choice is 0 for LSD, 1 for MSD
+		LSD = (choice == 0);
+		
 		counting = new int[base];
 		loadCSV();
 
@@ -93,30 +110,41 @@ public class Sorter extends JPanel {
 		if (LSD) {
 			lsdHelper(maxDigit, pieces);
 		} else {
-			msdHelper(0, pieces.length - 1, maxDigit, pieces);
+			msdHelper(maxDigit, 0, pieces.length - 1, pieces);
 		}
-		
+
 		System.out.println("Sorted Array: " + Arrays.toString(pieces));
 	}
 
 	private void lsdHelper(int maxDigit, Piece[] arr) {
 		// use counting sort on entire array
 		for (int digit = 1; digit <= maxDigit; digit *= 10) {
-			countingSort(0, arr.length - 1, digit, arr);
+			countingSort(digit, 0, arr.length - 1, arr);
 		}
 	}
 
 	private void msdHelper(int digit, int start, int end, Piece[] arr) {
-		//If there is nothing else to sort--base case
+		// If there is nothing else to sort--base case
 		if (start >= end || digit == 0)
 			return;
-		
-		
+
+		int[] bounds = countingSort(digit, start, end, arr);
+
+		// Recursively sort each sub-bucket based on the next digit
+		for (int i = 0; i < base; i++) {
+			// recursively check each individual section
+			int bucketStart = start + (i == 0 ? 0 : bounds[i - 1]);
+			int bucketEnd = start + bounds[i] - 1;
+
+			msdHelper(digit / 10, bucketStart, bucketEnd, arr);
+		}
 	}
 
-	private void countingSort(int digit, int start, int end, Piece[] arr) {
+	private int[] countingSort(int digit, int start, int end, Piece[] arr) {
 		// fill counting array for each number
-		counting = new int[counting.length];// resets the counting array
+		counting = new int[base];// resets the counting array
+
+		// create count frequency
 		for (int i = start; i <= end; i++) {// goes through the section
 			int num = (arr[i].getNumber() / digit) % base;// gets the digit
 			counting[num]++;// increases the count of numbers with that digit
@@ -129,21 +157,25 @@ public class Sorter extends JPanel {
 			counting[i] = count;
 		}
 
+		// create a copy so we can mutate indices and still send the cumulative array to
+		// MSD
+		int[] tempCounting = Arrays.copyOf(counting, counting.length);
+
 		// sort array based on counting
 		Piece[] aux = new Piece[end - start + 1];// creates a new auxiliary array that is the same length of
-		System.out.println(Arrays.toString(counting));
+
 		for (int i = end; i >= start; i--) {// counts backwards until it reaches the beginning
 			int num = (arr[i].getNumber() / digit) % base;// get the digit
-			// place the entire piece into the slot of counting[num]--
-			counting[num]--;// decrease to get the index
-			aux[counting[num]] = arr[i];// place the number in its corresponding spot
+			// place the entire piece into auxiliary array's slot of counting[num]--
+			tempCounting[num]--;// decrease to get the index
+			aux[tempCounting[num]] = arr[i];// place the number in its corresponding spot
 		}
 
 		// update pieces with the sorted list
 		for (int i = 0; i < aux.length; i++) {
 			arr[start + i] = aux[i];
 		}
-		System.out.println(Arrays.toString(arr));
+		return counting;
 	}
 
 }
