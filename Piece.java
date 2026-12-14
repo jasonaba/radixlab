@@ -5,7 +5,7 @@ public class Piece {
 	private int number;
 	
 	public Piece() {//change it so you pass "number" into it from the csv
-		number = (int) (Math.random()*1000);//numbers 0-999
+		//number = (int) (Math.random()*1000);//numbers 0-999
 	}
 
 	
